@@ -38,7 +38,7 @@ export function SavedCars({ mode, defaultCurrency }: { mode: Mode; defaultCurren
   const { vehicles, ready, ids } = useSavedCars(mode);
   const favoriteMode = mode === "favorites";
   if (!ready) return <div className="vehicle-grid" aria-busy="true">{Array.from({ length: 3 }, (_, index) => <div className="skeleton-card" key={index}><span className="skeleton" /><span className="skeleton skeleton-line w-40" /><span className="skeleton skeleton-line w-70" /></div>)}</div>;
-  if (!vehicles.length) return <EmptyState title={favoriteMode ? "No saved cars yet" : "Nothing to compare yet"} text={favoriteMode ? "Tap the heart on any car to save it on this device." : "Add up to three cars with the compare button on each listing."} href="/cars" action="Browse cars" />;
+  if (!vehicles.length) return <EmptyState title={favoriteMode ? "No saved cars yet" : "Nothing to compare yet"} text={favoriteMode ? "Tap the heart on any car to save it on this device." : "Add up to three cars with the compare button on each listing."} href="/cars" action="View all cars" />;
   if (favoriteMode) return <VehicleGrid vehicles={vehicles} defaultCurrency={defaultCurrency} />;
   const rows: [string, (vehicle: Vehicle) => string][] = [
     ["Intern prijs", (v) => formatAmount(v.price, v.currency ?? defaultCurrency)], ["Cash price", (v) => v.cash_price == null ? "—" : formatAmount(v.cash_price, v.currency ?? defaultCurrency)], ["Year", (v) => v.year?.toString() ?? "—"], ["Mileage", (v) => formatMileage(v.mileage) ?? "—"],

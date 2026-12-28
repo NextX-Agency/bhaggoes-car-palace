@@ -51,6 +51,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
   const selectedMake = options.makes.find((make) => make.toLowerCase() === filters.make?.toLowerCase() && options.makeCounts[make]);
   if (settings.catalog_hidden) return <div className="catalog-page"><CatalogNotice settings={settings} headingLevel={1} /></div>;
 
+  const formFilters = { ...filters, make: selectedMake ?? filters.make };
   const active = filterKeys.flatMap((key) => filters[key] ? [[key, String(filters[key])] as [string, string]] : []);
   const query = (entries: [string, string][]) => { const search = new URLSearchParams(entries); return search.size ? `/cars?${search}` : "/cars"; };
   const sortEntry: [string, string][] = filters.sort && filters.sort !== "newest" ? [["sort", filters.sort]] : [];
@@ -72,29 +73,30 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
     <div className="inventory-head">
       <div>
         <h1>{selectedMake ? `${selectedMake} cars for sale in Suriname` : "Cars for sale in Suriname"}</h1>
-        <p className="inventory-intro">Browse the current listings at {settings.business_name}. Contact our team to confirm availability or arrange a visit.</p>
+        <p className="inventory-intro">Open a car for photos, details and our locations.{settings.financing_enabled ? " Intern prijs is with in-house financing, cash price is by bank transfer." : ""}</p>
       </div>
       {compareCarsEnabled ? <Link href="/compare" className="text-link">Compare cars <ArrowRight size={16} /></Link> : null}
     </div>
     <div className="inventory-layout">
       <aside className="filter-panel" aria-label="Filters">
         <h2 className="filter-heading">Filters</h2>
-        <VehicleFilterForm filters={filters} options={options} />
+        <VehicleFilterForm filters={formFilters} options={options} />
       </aside>
       <div className="inventory-results">
         <h2 className="sr-only">Vehicle listings</h2>
         <div className="results-bar">
-          <div className="mobile-filter-trigger"><MobileFilterDrawer activeCount={active.length} formId="mobile-filters"><VehicleFilterForm filters={filters} options={options} id="mobile-filters" /></MobileFilterDrawer></div>
+          <div className="mobile-filter-trigger"><MobileFilterDrawer activeCount={active.length} formId="mobile-filters"><VehicleFilterForm filters={formFilters} options={options} id="mobile-filters" /></MobileFilterDrawer></div>
           <SortSelect value={filters.sort ?? "newest"} hidden={active} labels={sortLabels} />
         </div>
         {active.length ? <div className="active-filters" aria-label="Active filters">
           {active.map(([key, value]) => <Link className="chip" key={key} href={query([...active.filter(([other]) => other !== key), ...sortEntry])} aria-label={`Remove filter ${chipLabel(key, value)}`}>{chipLabel(key, value)}<X size={14} aria-hidden="true" /></Link>)}
           <Link className="chip chip-clear" href={query(sortEntry)}>Clear all</Link>
         </div> : null}
+        {total ? <p className="results-count">{number(total)} {total === 1 ? "car" : "cars"}{active.length ? " found" : ""}</p> : null}
         {vehicles.length
           ? <VehicleGrid vehicles={vehicles} priorityCount={1} defaultCurrency={settings.currency} />
           : active.length
-            ? <EmptyState title="No cars match your filters" href={query(sortEntry)} action="Clear filters" />
+            ? <EmptyState title="No cars match your filters" text="Remove a filter to see more cars, or ask our team what else is in stock." href={query(sortEntry)} action="Clear filters"><Link className="button button-primary" href="/contact">Ask our team</Link></EmptyState>
             : total > 0
               ? <EmptyState title="There are no cars on this page" text="The list has changed since this link was made." href={query(sortEntry)} action="Back to the first page" />
               : <EmptyState title="No cars are listed right now" href="/contact" action="Ask about availability" />}

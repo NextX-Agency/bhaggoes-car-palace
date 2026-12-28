@@ -20,14 +20,14 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
       <div className="footer-brand">
         <Link href="/" aria-label={`${settings.business_name} home`}><Image src={settings.logo_url || "/images/bhaggoes-logo.webp"} alt={settings.business_name} width={316} height={108} loading="lazy" sizes="220px" /></Link>
         <div className="footer-direct">
-          {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer"><SocialIcon platform="whatsapp" /> Message us</a> : null}
-          {settings.phone ? <a href={`tel:${settings.phone}`}>{settings.phone}</a> : null}
+          {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer"><SocialIcon platform="whatsapp" /> Message on WhatsApp</a> : null}
+          {settings.phone ? <a href={`tel:${settings.phone}`}>Call us: {settings.phone}</a> : null}
           {settings.email ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : null}
         </div>
       </div>
       <nav className="footer-col footer-explore" aria-label="Explore">
         <p className="footer-label">Explore</p>
-        {settings.catalog_hidden ? null : <><Link href="/cars">Inventory</Link><Link href="/favorites">Saved cars</Link></>}
+        {settings.catalog_hidden ? null : <><Link href="/cars">Cars</Link><Link href="/favorites">Saved cars</Link></>}
         {compareCarsEnabled && !settings.catalog_hidden ? <Link href="/compare">Compare cars</Link> : null}
         {settings.financing_enabled ? <Link href="/financing">Financing</Link> : null}
         <Link href="/faq">FAQ</Link>

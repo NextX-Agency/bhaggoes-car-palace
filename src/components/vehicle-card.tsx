@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Camera } from "lucide-react";
+import { ArrowRight, Camera } from "lucide-react";
 import type { Vehicle } from "@/lib/domain";
 import { coverImage, formatAmount, formatMileage, isDemoVehicle } from "@/lib/domain";
 import { VehicleActions } from "@/components/vehicle-actions";
@@ -21,10 +21,12 @@ export function VehicleCard({ vehicle, priority = false, defaultCurrency }: { ve
       <VehicleActions vehicleId={vehicle.id} name={vehicle.title} compact />
     </div>
     <div className="vcard-body">
-      <p className="vcard-meta">{vehicle.make ? <BrandLogo make={vehicle.make} /> : null}{[vehicle.year, vehicle.make].filter(Boolean).join(" · ")}{stock ? <span className="vcard-stock">{stock}</span> : null}</p>
+      <p className="vcard-meta">{vehicle.make ? <BrandLogo make={vehicle.make} /> : null}{[vehicle.year, vehicle.make].filter(Boolean).join(" · ")}{stock ? <span className="vcard-stock">Stock {stock}</span> : null}</p>
       <h3 className="vcard-title"><Link href={`/cars/${vehicle.slug}`}>{name}</Link></h3>
       {specs.length ? <ul className="vcard-specs">{specs.map((spec) => <li key={spec}>{spec}</li>)}</ul> : null}
       <div className="vcard-prices"><span>Intern prijs <strong className={`vcard-price${hasPrice ? "" : " is-request"}`}>{formatAmount(vehicle.price, currency)}</strong></span>{vehicle.cash_price != null ? <span>Cash price <strong className="vcard-cash-price">{formatAmount(vehicle.cash_price, currency)}</strong></span> : null}</div>
+      {/* The title link already covers the whole card; this only shows that it can be opened. */}
+      <span className="vcard-more" aria-hidden="true">View this car <ArrowRight size={16} /></span>
     </div>
   </article>;
 }

@@ -5,13 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ArrowRight, Heart, Menu, X } from "lucide-react";
-import type { SiteSettings } from "@/lib/domain";
+import { ArrowRight, Heart, Menu, Phone, X } from "lucide-react";
+import { SocialIcon } from "@/components/social-icon";
+import { buildWhatsAppLink, type SiteSettings } from "@/lib/domain";
 import { compareCarsEnabled } from "@/lib/features";
 import { emptyBrowserSnapshot, FAVORITES_KEY, parseStoredIds, readBrowserSnapshot, subscribeToBrowserStore } from "@/lib/browser-store";
 
 const links = [
-  ["Inventory", "/cars"], ["Financing", "/financing"], ["FAQ", "/faq"], ["Contact", "/contact"],
+  ["Cars", "/cars"], ["Financing", "/financing"], ["FAQ", "/faq"], ["Contact", "/contact"],
 ] as const;
 
 // Keep in sync with the 960px breakpoint in globals.css where the desktop navigation takes over.
@@ -27,7 +28,8 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   const savedCount = parseStoredIds(favoritesSnapshot, 100).length;
   // With the catalog switched off there are no cars to browse or save, so those links go away.
   const catalog = !settings.catalog_hidden;
-  const visibleLinks = links.filter(([label]) => (label !== "Financing" || settings.financing_enabled) && (label !== "Inventory" || catalog));
+  const visibleLinks = links.filter(([label]) => (label !== "Financing" || settings.financing_enabled) && (label !== "Cars" || catalog));
+  const whatsapp = buildWhatsAppLink(settings.whatsapp, `Hello ${settings.business_name}, I have a question.`);
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
@@ -81,7 +83,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
             {visibleLinks.map(([label, href]) => <Link href={href} key={href} aria-current={isActive(href) ? "page" : undefined}>{label}<ArrowRight size={18} aria-hidden="true" /></Link>)}
             {compareCarsEnabled && catalog ? <Link href="/compare" aria-current={isActive("/compare") ? "page" : undefined}>Compare cars<ArrowRight size={18} aria-hidden="true" /></Link> : null}
             {catalog ? <Link href="/favorites" aria-current={isActive("/favorites") ? "page" : undefined}>Saved cars{savedCount ? ` (${savedCount})` : ""}<ArrowRight size={18} aria-hidden="true" /></Link> : null}
-            {settings.phone ? <div className="mobile-nav-actions"><a className="button button-outline" href={`tel:${settings.phone}`}>Call {settings.phone}</a></div> : null}
+            {whatsapp || settings.phone ? <div className="mobile-nav-actions">
+              {whatsapp ? <a className="button button-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer"><SocialIcon platform="whatsapp" /> Message on WhatsApp</a> : null}
+              {settings.phone ? <a className="button button-outline" href={`tel:${settings.phone}`}><Phone size={17} aria-hidden="true" /> Call us: {settings.phone}</a> : null}
+            </div> : null}
           </nav>
         </Dialog.Content>
       </Dialog.Portal>
