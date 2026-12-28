@@ -48,7 +48,7 @@ export function VehicleDetail({ vehicle, settings, preview = false }: { vehicle:
             {settings.phone ? <a className="button button-primary" href={`tel:${settings.phone}`}><Phone size={17} aria-hidden="true" /> Call us: {settings.phone}</a> : null}
             {facebook ? <a className="detail-social-link" href={facebook} target="_blank" rel="noreferrer"><SocialIcon platform="facebook" /> Message us on Facebook</a> : null}
           </div> : null}
-          {locations.length ? <section className="dealership-locations" aria-labelledby="locations-heading"><h2 id="locations-heading">Where to find us</h2><div>{locations.map((location) => <a key={location.address} href={location.mapUrl} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden="true" /><span><strong>{location.name ?? "Location"}</strong>{location.address}</span></a>)}</div></section> : null}
+          {locations.length ? <section className="dealership-locations" aria-labelledby="locations-heading"><h2 id="locations-heading">Where to find us</h2>{locations.length > 1 ? <p>Ask us which location has this car.</p> : null}<div>{locations.map((location) => <a key={location.address} href={location.mapUrl} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden="true" /><span><strong>{location.name ?? "Location"}</strong>{location.address}</span><b>Directions</b></a>)}</div></section> : null}
           {!preview ? <div className="detail-tools"><VehicleActions vehicleId={vehicle.id} /><VehicleShareButton title={name} businessName={settings.business_name} /></div> : null}
         </div>
       </aside>

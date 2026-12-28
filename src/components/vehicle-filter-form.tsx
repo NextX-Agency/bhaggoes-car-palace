@@ -14,8 +14,8 @@ export function VehicleFilterForm({ filters, options, id }: { filters: VehicleFi
     <label>Search<input type="search" name="search" defaultValue={filters.search} placeholder="Stock no., model, color, option…" enterKeyHint="search" /></label>
     <VehicleMakeModelFilter makes={options.makes} modelsByMake={options.modelsByMake} make={filters.make} model={filters.model} logos={brandLogoMap(filters.make ? [...options.makes, filters.make] : options.makes)} />
     <div className="filter-group" role="group" aria-label="Price"><span>Price{options.currencies.length === 1 ? ` (${options.currencies[0]})` : ""}</span><div className="filter-two">
-      <label><input name="minPrice" type="number" inputMode="numeric" min="0" defaultValue={filters.minPrice} placeholder="Min" aria-label="Price from" /></label>
-      <label><input name="maxPrice" type="number" inputMode="numeric" min="0" defaultValue={filters.maxPrice} placeholder="Max" aria-label="Price to" /></label>
+      <label><input name="minPrice" type="text" inputMode="numeric" defaultValue={filters.minPrice} placeholder="Min" aria-label="Price from" /></label>
+      <label><input name="maxPrice" type="text" inputMode="numeric" defaultValue={filters.maxPrice} placeholder="Max" aria-label="Price to" /></label>
     </div></div>
     <label>Year<input name="year" type="number" inputMode="numeric" min="1886" max="2200" defaultValue={filters.year} placeholder="Any year" /></label>
     {options.bodyTypes.length ? <label>Body type<select name="bodyType" defaultValue={filters.bodyType ?? ""}><option value="">Any body type</option>{options.bodyTypes.map((item) => <option key={item}>{item}</option>)}</select></label> : null}

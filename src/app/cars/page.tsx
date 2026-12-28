@@ -8,7 +8,7 @@ import { SortSelect } from "@/components/sort-select";
 import { VehicleFilterForm, sortLabels } from "@/components/vehicle-filter-form";
 import { VehicleGrid } from "@/components/vehicle-grid";
 import { getSettings, getVehicles, getVehicleFilterOptions } from "@/lib/data";
-import { availabilityLabels, type Availability, type VehicleFilters } from "@/lib/domain";
+import { availabilityLabels, parsePriceInput, priceExplanation, type Availability, type VehicleFilters } from "@/lib/domain";
 import { compareCarsEnabled } from "@/lib/features";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -40,7 +40,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
   const sort = one(params.sort);
   const filters: VehicleFilters = {
     search: one(params.search) || undefined, make: one(params.make) || undefined, model: one(params.model) || undefined, year: numberValue(params.year),
-    minPrice: numberValue(params.minPrice), maxPrice: numberValue(params.maxPrice),
+    minPrice: parsePriceInput(one(params.minPrice)), maxPrice: parsePriceInput(one(params.maxPrice)),
     fuel: one(params.fuel) || undefined, transmission: one(params.transmission) || undefined, bodyType: one(params.bodyType) || undefined,
     color: one(params.color) || undefined, maxMileage: numberValue(params.maxMileage),
     condition: conditions.find((value) => value === one(params.condition)),
@@ -73,7 +73,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
     <div className="inventory-head">
       <div>
         <h1>{selectedMake ? `${selectedMake} cars for sale in Suriname` : "Cars for sale in Suriname"}</h1>
-        <p className="inventory-intro">Open a car for photos, details and our locations.{settings.financing_enabled ? " Intern prijs is with in-house financing, cash price is by bank transfer." : ""}</p>
+        <p className="inventory-intro">Open a car for photos, details and our locations.{settings.financing_enabled ? ` ${priceExplanation}` : ""}</p>
       </div>
       {compareCarsEnabled ? <Link href="/compare" className="text-link">Compare cars <ArrowRight size={16} /></Link> : null}
     </div>
@@ -96,7 +96,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
         {vehicles.length
           ? <VehicleGrid vehicles={vehicles} priorityCount={1} defaultCurrency={settings.currency} />
           : active.length
-            ? <EmptyState title="No cars match your filters" text="Remove a filter to see more cars, or ask our team what else is in stock." href={query(sortEntry)} action="Clear filters"><Link className="button button-primary" href="/contact">Ask our team</Link></EmptyState>
+            ? <EmptyState title="No cars match your filters" text="Check the spelling or remove a filter. You can also ask our team what else is in stock." href={query(sortEntry)} action="Clear filters"><Link className="button button-primary" href="/contact">Ask our team</Link></EmptyState>
             : total > 0
               ? <EmptyState title="There are no cars on this page" text="The list has changed since this link was made." href={query(sortEntry)} action="Back to the first page" />
               : <EmptyState title="No cars are listed right now" href="/contact" action="Ask about availability" />}

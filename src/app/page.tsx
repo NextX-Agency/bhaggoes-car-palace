@@ -9,7 +9,7 @@ import { HeroSearch } from "@/components/hero-search";
 import { VehicleCarousel } from "@/components/vehicle-carousel";
 import { BrandLogo } from "@/components/brand-logo";
 import { getFeaturedVehicles, getRecentVehicles, getSettings, getVehicleFilterOptions } from "@/lib/data";
-import { buildWhatsAppLink, parseLocations } from "@/lib/domain";
+import { buildWhatsAppLink, parseLocations, priceExplanation } from "@/lib/domain";
 import { JsonLd } from "@/components/json-ld";
 import { dealerJsonLd } from "@/lib/seo";
 
@@ -55,12 +55,12 @@ export default async function HomePage() {
       </div>
     </section>
 
-    <div className="container hero-search-dock"><HeroSearch makes={filterOptions.makes} modelsByMake={filterOptions.modelsByMake} /></div>
+    <div className="container hero-search-dock"><HeroSearch makes={filterOptions.makes} modelsByMake={filterOptions.modelsByMake} currencies={filterOptions.currencies} /></div>
 
     <section className="section home-inventory" aria-labelledby="home-cars">
       <div className="container">
         <div className="section-heading">
-          <div><p className="section-kicker">Explore our inventory</p><h2 id="home-cars">{vehicles === featured ? "Featured cars" : "Latest cars"}</h2></div>
+          <div><p className="section-kicker">Explore our inventory</p><h2 id="home-cars">{vehicles === featured ? "Featured cars" : "Latest cars"}</h2>{vehicles.length && settings.financing_enabled ? <p className="section-note">{priceExplanation}</p> : null}</div>
           {vehicles.length ? <Link className="button button-primary button-lg section-heading-cta" href="/cars">View all cars <ArrowRight size={20} aria-hidden="true" /></Link> : null}
         </div>
         {vehicles.length

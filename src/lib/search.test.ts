@@ -8,6 +8,9 @@ describe("searchTermGroups", () => {
   it("drops characters that mean something in SQL patterns or PostgREST filters", () => {
     expect(searchTermGroups("100%_ a,b (c) \"d\"")).toEqual([["100"], ["ab"], ["c"], ["d"]]);
   });
+  it("finds seat counts in Dutch", () => {
+    expect(searchTermGroups("10 zitter")).toEqual([["10"], ["seater", "zitter"]]);
+  });
   it("keeps at most eight words", () => {
     expect(searchTermGroups("a b c d e f g h i j")).toHaveLength(8);
   });

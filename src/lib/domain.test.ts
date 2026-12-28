@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { bankFinancingText, buildWhatsAppLink, calculateFinance, formatAmount, internalFinancingText, normalizeSiteSettings, parseLocations, safeExternalUrl, slugify, vehicleSpecifications, type Vehicle } from "./domain";
+import { bankFinancingText, buildWhatsAppLink, calculateFinance, formatAmount, internalFinancingText, normalizeSiteSettings, parseLocations, parsePriceInput, safeExternalUrl, slugify, vehicleSpecifications, type Vehicle } from "./domain";
 
 describe("dealership helpers", () => {
+  it("reads prices the way people type them", () => {
+    expect(["10000", "10.000", "10,000", "USD 10 000", "12500.50", "1.250.000"].map(parsePriceInput)).toEqual([10_000, 10_000, 10_000, 10_000, 12_500, 1_250_000]);
+    expect([undefined, "", "abc", "0"].map(parsePriceInput)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
   it("calculates a zero-interest loan without adding interest", () => {
     expect(calculateFinance(30_000, 5_000, 0, 50)).toEqual({ monthlyPayment: 500, totalInterest: 0, totalRepayment: 25_000 });
   });
@@ -66,7 +71,7 @@ describe("dealership helpers", () => {
     } as Vehicle;
     expect(vehicleSpecifications(vehicle)).toEqual([
       ["Year", "2018"], ["Mileage", "62,000 km"], ["Transmission", "Automatic"],
-      ["Fuel", "Gasoline"], ["Body style", "Hatchback"], ["Seats", "5"],
+      ["Fuel", "Gasoline"], ["Body type", "Hatchback"], ["Seats", "5"],
       ["Doors", "5"], ["Exterior", "White"],
     ]);
   });

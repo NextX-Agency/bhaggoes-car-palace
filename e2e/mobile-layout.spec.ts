@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/cars", "/contact", "/faq", "/financing", "/favorites", "/admin/login?setup=1", "/admin/setup"];
+const routes = ["/", "/cars", "/cars?search=zzzz", "/contact", "/faq", "/financing", "/favorites", "/admin/login?setup=1", "/admin/setup"];
 
 test("key pages fit a narrow phone and keep primary controls touchable", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 320, height: 700 });
   for (const route of routes) {
     await page.goto(route);
+    // The web font makes text wider, so measure after it has been applied.
+    await page.waitForLoadState("networkidle");
     const layout = await page.evaluate(() => {
       const smallControls = [...document.querySelectorAll<HTMLElement>(
         'main button, main input:not([type="checkbox"]), main select, main a.button, .site-header button, .site-header a',
