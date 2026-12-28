@@ -12,10 +12,10 @@ test("homepage and inventory show a complete empty state", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bhaggoes Car Palace");
   await expect(page.getByText("Car dealer in Suriname", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No cars are listed right now" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Cars", exact: true }).click();
   await expect(page).toHaveURL(/\/cars$/);
   await expect(page.getByRole("heading", { name: "Cars for sale in Suriname" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Inventory" }).first()).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Cars", exact: true }).first()).toHaveAttribute("aria-current", "page");
 });
 
 test("homepage vehicle search sends all selected filters to inventory", async ({ page }) => {
@@ -106,7 +106,7 @@ test("comparison is hidden from the public offer", async ({ page }) => {
 test("contact is WhatsApp-first without a customer inquiry form", async ({ page }) => {
   await page.goto("/contact");
   await expect(page.locator("main form")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Message on WhatsApp" })).toHaveAttribute("href", /wa\.me\/5978668777/);
+  await expect(page.getByRole("main").getByRole("link", { name: "Message on WhatsApp" })).toHaveAttribute("href", /wa\.me\/5978668777/);
   await expect(page.getByRole("link", { name: "Facebook" }).first()).toHaveAttribute("href", "https://www.facebook.com/100057843361600/");
   await expect(page.getByText("Kwattaweg-Tomaatstraat 495, Suriname").first()).toBeVisible();
   await expect(page.locator('iframe[title^="Google Maps:"]')).toHaveCount(2);
@@ -170,7 +170,7 @@ test("mobile navigation opens and inventory fits the viewport", async ({ page })
   expect(homeWidths.page).toBeLessThanOrEqual(homeWidths.viewport);
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Cars", exact: true }).click();
   await expect(page).toHaveURL(/\/cars$/);
   const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   expect(widths.page).toBeLessThanOrEqual(widths.viewport);
@@ -184,7 +184,7 @@ test("unknown pages and removed cars lead back to the inventory", async ({ page 
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open menu" }).or(page.getByRole("navigation", { name: "Main navigation" }))).toBeVisible();
-    await page.getByRole("link", { name: "Browse cars" }).click();
+    await page.getByRole("link", { name: "View all cars" }).click();
     await expect(page).toHaveURL(/\/cars$/);
   }
 });

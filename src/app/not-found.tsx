@@ -11,6 +11,6 @@ export default async function NotFound() {
     <div className="page-intro"><h1>Page not found</h1></div>
     {hidden
       ? <EmptyState title="This page is no longer available" text="The link may be out of date. Our homepage has our showrooms and contact details." href="/" action="Go to the homepage" />
-      : <EmptyState title="This page or car is no longer listed" text="The car may have been sold or the link may be out of date." href="/cars" action="Browse cars" />}
+      : <EmptyState title="This page or car is no longer listed" text="The car may have been sold or the link may be out of date." href="/cars" action="View all cars" />}
   </div>;
 }

@@ -112,12 +112,12 @@ test("every mobile menu link navigates, closes the menu, and marks the active pa
 
   for (const [name, href] of targets) {
     const current = await openMenu(page);
-    await current.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name }).click();
+    await current.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
     await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked", /.*/);
     const reopened = await openMenu(page);
-    await expect(reopened.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+    await expect(reopened.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
     await page.keyboard.press("Escape");
   }
 });

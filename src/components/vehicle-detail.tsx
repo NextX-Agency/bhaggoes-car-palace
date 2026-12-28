@@ -37,7 +37,7 @@ export function VehicleDetail({ vehicle, settings, preview = false }: { vehicle:
           </div>
           <div className="detail-head-row">
             <div className="detail-prices">
-              <div><span>Intern prijs</span><strong className={`detail-price${hasPrice ? "" : " is-request"}`}>{price}</strong></div>
+              <div><span>Intern prijs{cashPrice && settings.financing_enabled ? " · in-house financing" : ""}</span><strong className={`detail-price${hasPrice ? "" : " is-request"}`}>{price}</strong></div>
               {cashPrice ? <div className="detail-cash-price"><span>Cash price · bank transfer</span><strong>{cashPrice}</strong></div> : null}
             </div>
           </div>
@@ -45,9 +45,10 @@ export function VehicleDetail({ vehicle, settings, preview = false }: { vehicle:
           {!preview && inquire ? <div className="contact-actions">
             {whatsApp ? <a className="button button-whatsapp" href={whatsApp} target="_blank" rel="noreferrer"><SocialIcon platform="whatsapp" /> Ask on WhatsApp</a> : null}
             {!whatsApp ? <a className="button button-primary" href="/contact">Contact the dealership</a> : null}
-            {settings.phone ? <a className="button button-ghost" href={`tel:${settings.phone}`}><Phone size={17} aria-hidden="true" /> {settings.phone}</a> : null}
+            {settings.phone ? <a className="button button-primary" href={`tel:${settings.phone}`}><Phone size={17} aria-hidden="true" /> Call us: {settings.phone}</a> : null}
             {facebook ? <a className="detail-social-link" href={facebook} target="_blank" rel="noreferrer"><SocialIcon platform="facebook" /> Message us on Facebook</a> : null}
           </div> : null}
+          {locations.length ? <section className="dealership-locations" aria-labelledby="locations-heading"><h2 id="locations-heading">Where to find us</h2><div>{locations.map((location) => <a key={location.address} href={location.mapUrl} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden="true" /><span><strong>{location.name ?? "Location"}</strong>{location.address}</span></a>)}</div></section> : null}
           {!preview ? <div className="detail-tools"><VehicleActions vehicleId={vehicle.id} /><VehicleShareButton title={name} businessName={settings.business_name} /></div> : null}
         </div>
       </aside>
@@ -77,12 +78,12 @@ export function VehicleDetail({ vehicle, settings, preview = false }: { vehicle:
           {settings.financing_enabled && settings.financing_notes ? <p>{settings.financing_notes}</p> : null}
           {settings.financing_enabled ? <p className="detail-terms-note">Confirm current terms and the final price with the team. Bank approval is decided by the lender.</p> : null}
         </section> : null}
-        {locations.length ? <section className="detail-block dealership-locations" aria-labelledby="locations-heading"><h2 id="locations-heading">Visit us</h2><div>{locations.map((location) => <a key={location.address} href={location.mapUrl} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden="true" /><span><strong>{location.name ?? "Location"}</strong>{location.address}</span></a>)}</div></section> : null}
       </div>
     </div>
 
     {!preview ? <div className="mobile-cta">
       <div className="mobile-cta-price"><span>{cashPrice ? "Cash price" : "Intern prijs"} · {heading}</span><strong>{cashPrice ?? price}</strong></div>
+      {settings.phone && inquire ? <a className="button button-primary mobile-cta-call" href={`tel:${settings.phone}`} aria-label="Call us"><Phone size={18} aria-hidden="true" /></a> : null}
       {whatsApp && inquire ? <a className="button button-whatsapp" href={whatsApp} target="_blank" rel="noreferrer"><SocialIcon platform="whatsapp" /> WhatsApp</a> : <a className="button button-primary" href="/contact">Contact</a>}
     </div> : null}
   </>;

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { comboKey, filterComboOptions } from "./combo-options";
+import { comboKey, commonSpelling, filterComboOptions } from "./combo-options";
 
 const options = ["Land Cruiser", "Land Cruiser Prado", "Corolla", "Coaster", "Hiace"];
+
+describe("commonSpelling", () => {
+  it("merges capitalisation variants into the most used spelling", () => {
+    const spell = commonSpelling(["JEEP", "Jeep", "Jeep", "isuzu", "Isuzu", "Land Cruiser"]);
+    expect(["JEEP", "Jeep", "isuzu", "Isuzu", "Land Cruiser"].map(spell)).toEqual(["Jeep", "Jeep", "Isuzu", "Isuzu", "Land Cruiser"]);
+  });
+});
 
 describe("filterComboOptions", () => {
   it("returns every option for empty text", () => {

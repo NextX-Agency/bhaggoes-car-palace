@@ -4,6 +4,7 @@ import { defaultSettings, normalizeSiteSettings, type SiteSettings, type Vehicle
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { commonSpelling } from "@/lib/combo-options";
 import { searchTermGroups } from "@/lib/search";
 import type { VehicleTemplate } from "@/lib/vehicle-templates";
 import { r2VehicleImageUrl } from "@/lib/vehicle-image-url";
@@ -109,9 +110,9 @@ async function runVehicleQuery(filters: VehicleFilters, useSearchText: boolean) 
   if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
   if (filters.condition) query = query.eq("condition", filters.condition);
   if (filters.availability) query = query.eq("availability", filters.availability);
-  if (filters.fuel) query = query.eq("fuel_type", filters.fuel);
-  if (filters.transmission) query = query.eq("transmission", filters.transmission);
-  if (filters.bodyType) query = query.eq("body_type", filters.bodyType);
+  if (filters.fuel) query = query.ilike("fuel_type", filters.fuel);
+  if (filters.transmission) query = query.ilike("transmission", filters.transmission);
+  if (filters.bodyType) query = query.ilike("body_type", filters.bodyType);
   if (filters.color) query = query.ilike("exterior_color", filters.color);
   if (filters.minMileage != null) query = query.gte("mileage", filters.minMileage);
   if (filters.maxMileage != null) query = query.lte("mileage", filters.maxMileage);
@@ -204,31 +205,37 @@ export async function getVehiclesByIds(ids: string[]) {
 
 const loadVehicleFilterOptions = unstable_cache(async () => {
   const client = publicClient();
-  const rows: { make: string | null; model: string | null; fuel_type: string | null; transmission: string | null; body_type: string | null; exterior_color: string | null }[] = [];
+  const rows: { make: string | null; model: string | null; fuel_type: string | null; transmission: string | null; body_type: string | null; exterior_color: string | null; condition: string | null; availability: string | null; currency: string | null; mileage: number | null }[] = [];
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await client.from("vehicles")
-      .select("make, model, fuel_type, transmission, body_type, exterior_color")
+      .select("make, model, fuel_type, transmission, body_type, exterior_color, condition, availability, currency, mileage")
       .eq("published", true).is("archived_at", null)
       .order("id").range(offset, offset + 999);
     if (error) throw new Error("Unable to load filter options");
     rows.push(...(data ?? []));
     if (!data || data.length < 1000) break;
   }
-  const distinct = (key: "make" | "fuel_type" | "transmission" | "body_type" | "exterior_color") =>
-    Array.from(new Set(rows.map((row) => row[key]).filter((value): value is string => Boolean(value)))).sort();
+  const distinct = (key: "make" | "fuel_type" | "transmission" | "body_type" | "exterior_color" | "condition" | "availability" | "currency") => {
+    const values = rows.map((row) => row[key]).filter((value): value is string => Boolean(value));
+    return Array.from(new Set(values.map(commonSpelling(values)))).sort();
+  };
+  const makeName = commonSpelling(rows.flatMap((row) => row.make ?? []));
+  const modelName = commonSpelling(rows.flatMap((row) => row.model ?? []));
   const makeCounts: Record<string, number> = {};
   const modelsByMake: Record<string, string[]> = {};
   for (const row of rows) {
     if (!row.make) continue;
-    makeCounts[row.make] = (makeCounts[row.make] ?? 0) + 1;
-    if (row.model && !modelsByMake[row.make]?.includes(row.model)) modelsByMake[row.make] = [...(modelsByMake[row.make] ?? []), row.model];
+    const make = makeName(row.make);
+    makeCounts[make] = (makeCounts[make] ?? 0) + 1;
+    const model = row.model ? modelName(row.model) : null;
+    if (model && !modelsByMake[make]?.includes(model)) modelsByMake[make] = [...(modelsByMake[make] ?? []), model];
   }
   for (const models of Object.values(modelsByMake)) models.sort((a, b) => a.localeCompare(b));
-  return { makes: distinct("make"), modelsByMake, fuels: distinct("fuel_type"), transmissions: distinct("transmission"), bodyTypes: distinct("body_type"), colors: distinct("exterior_color"), makeCounts };
-}, ["vehicle-filter-options"], { tags: [CACHE_TAGS.vehicles], revalidate: REVALIDATE_SECONDS });
+  return { makes: distinct("make"), modelsByMake, fuels: distinct("fuel_type"), transmissions: distinct("transmission"), bodyTypes: distinct("body_type"), colors: distinct("exterior_color"), conditions: distinct("condition"), availabilities: distinct("availability"), currencies: distinct("currency"), hasMileage: rows.some((row) => row.mileage != null), makeCounts };
+}, ["vehicle-filter-options-v2"], { tags: [CACHE_TAGS.vehicles], revalidate: REVALIDATE_SECONDS });
 
 export async function getVehicleFilterOptions() {
-  if (!hasSupabaseEnv() || await catalogHidden()) return { makes: [] as string[], modelsByMake: {} as Record<string, string[]>, fuels: [] as string[], transmissions: [] as string[], bodyTypes: [] as string[], colors: [] as string[], makeCounts: {} as Record<string, number> };
+  if (!hasSupabaseEnv() || await catalogHidden()) return { makes: [] as string[], modelsByMake: {} as Record<string, string[]>, fuels: [] as string[], transmissions: [] as string[], bodyTypes: [] as string[], colors: [] as string[], conditions: [] as string[], availabilities: [] as string[], currencies: [] as string[], hasMileage: false, makeCounts: {} as Record<string, number> };
   return loadVehicleFilterOptions();
 }
 

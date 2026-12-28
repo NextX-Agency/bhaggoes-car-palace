@@ -32,7 +32,7 @@ export default async function ContactPage() {
       </div>
       <div className="contact-heading-actions">
         {whatsapp ? <a className="button button-primary" href={whatsapp} target="_blank" rel="noopener noreferrer"><SocialIcon platform="whatsapp" /> Message on WhatsApp</a> : null}
-        {settings.phone ? <a className="contact-phone" href={`tel:${settings.phone}`}><Phone size={18} aria-hidden="true" />{settings.phone}</a> : null}
+        {settings.phone ? <a className="button button-outline" href={`tel:${settings.phone}`}><Phone size={18} aria-hidden="true" /> Call us: {settings.phone}</a> : null}
         {settings.email ? <a className="contact-phone" href={`mailto:${settings.email}`}>{settings.email}</a> : null}
       </div>
     </header>

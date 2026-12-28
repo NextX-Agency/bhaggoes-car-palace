@@ -21,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FinancingPage() {
   const settings = await getSettings();
   const whatsapp = buildWhatsAppLink(settings.whatsapp, `Hello ${settings.business_name}, I have a financing question.`);
+  const tradeIn = buildWhatsAppLink(settings.whatsapp, `Hello ${settings.business_name}, I would like to trade in my car.`);
   const terms = settings.sales_terms;
 
   return <div className="container page-wrap financing-page">
@@ -37,13 +38,13 @@ export default async function FinancingPage() {
     {settings.financing_enabled ? <section className="finance-options" aria-labelledby="finance-options-title">
       <div className="finance-options-intro"><p className="section-kicker">Your options</p><h2 id="finance-options-title">Choose how you buy.</h2><p>These are the dealership terms currently shown online. Ask for the final terms for your chosen vehicle before making a decision.</p></div>
       <div className="finance-option-list">
-        <div className="finance-option"><div><span className="finance-option-index">01</span><h3>In-house financing</h3><p>Arrange a payment plan directly with the dealership.</p></div><div className="finance-option-figure"><strong>{terms.internal_down_percent}%</strong><span>down payment · up to {terms.internal_max_months} months</span></div></div>
-        <div className="finance-option"><div><span className="finance-option-index">02</span><h3>Bank financing</h3><p>Ask the team about applying through a bank. Approval and final terms are decided by the lender.</p></div><div className="finance-option-figure"><strong>{terms.bank_down_percent}%</strong><span>starting down payment</span></div></div>
-        {terms.trade_in ? <div className="finance-option finance-option-trade"><div><span className="finance-option-index">03</span><h3>Trade in your car</h3><p>Ask the team to assess your current vehicle as part of the purchase.</p></div><ArrowRight size={24} aria-hidden="true" /></div> : null}
+        <div className="finance-option"><div><h3>In-house financing</h3><p>Arrange a payment plan directly with the dealership.</p></div><div className="finance-option-figure"><strong>{terms.internal_down_percent}%</strong><span>down payment · up to {terms.internal_max_months} months</span></div></div>
+        <div className="finance-option"><div><h3>Bank financing</h3><p>Ask the team about applying through a bank. Approval and final terms are decided by the lender.</p></div><div className="finance-option-figure"><strong>{terms.bank_down_percent}%</strong><span>starting down payment</span></div></div>
+        {terms.trade_in ? <div className="finance-option finance-option-trade"><div><h3>Trade in your car</h3><p>Ask the team to assess your current vehicle as part of the purchase.</p></div>{tradeIn ? <a className="button button-outline" href={tradeIn} target="_blank" rel="noopener noreferrer"><SocialIcon platform="whatsapp" /> Ask about a trade-in</a> : <Link className="button button-outline" href="/contact">Ask about a trade-in</Link>}</div> : null}
       </div>
     </section> : <section className="finance-unpublished"><h2>Let’s talk about your options.</h2><p>Financing terms are not published online right now. Our team can tell you what is available for the car you have in mind.</p></section>}
 
     {settings.financing_enabled && (settings.financing_notes || terms.promo_text) ? <div className="finance-note">{settings.financing_notes ? <p>{settings.financing_notes}</p> : null}{terms.promo_text ? <p>{terms.promo_text}</p> : null}</div> : null}
-    <div className="finance-next"><div><h2>Found a car you like?</h2><p>Send us the listing and we’ll talk through the current price and options.</p></div>{settings.catalog_hidden ? <Link className="button button-primary" href="/contact">Ask about current stock <ArrowRight size={18} aria-hidden="true" /></Link> : <Link className="button button-primary" href="/cars">Explore the cars <ArrowRight size={18} aria-hidden="true" /></Link>}</div>
+    <div className="finance-next"><div><h2>Found a car you like?</h2><p>{settings.catalog_hidden ? "Tell us which car, and we’ll talk through the current price and options." : "Open the car and tap “Ask on WhatsApp”. We’ll talk through the current price and options."}</p></div>{settings.catalog_hidden ? <Link className="button button-primary" href="/contact">Ask about current stock <ArrowRight size={18} aria-hidden="true" /></Link> : <Link className="button button-primary" href="/cars">View all cars <ArrowRight size={18} aria-hidden="true" /></Link>}</div>
   </div>;
 }

@@ -20,10 +20,11 @@ export default async function HomePage() {
   const { props: { srcSet: desktopHero } } = getImageProps({ ...imageProps, src: "/images/hero-hilux-suriname-illustrative.webp", width: 1672, height: 941 });
   const { props: { srcSet: mobileHero, ...heroImgProps } } = getImageProps({ ...imageProps, src: "/images/hero-mobile-illustrative.webp", width: 1122, height: 1402 });
   const [settings, featured, recent, filterOptions] = await Promise.all([
-    getSettings(), getFeaturedVehicles(6), getRecentVehicles(6), getVehicleFilterOptions(),
+    // 12 recent cars, so six are left for "Just arrived" even when all six featured cars are the newest ones.
+    getSettings(), getFeaturedVehicles(6), getRecentVehicles(12), getVehicleFilterOptions(),
   ]);
-  const vehicles = featured.length >= 3 ? featured : recent;
-  const alsoNew = vehicles === featured ? recent.filter((vehicle) => !featured.some((item) => item.id === vehicle.id)) : [];
+  const vehicles = featured.length >= 3 ? featured : recent.slice(0, 6);
+  const alsoNew = vehicles === featured ? recent.filter((vehicle) => !featured.some((item) => item.id === vehicle.id)).slice(0, 6) : [];
   const whatsappHref = buildWhatsAppLink(settings.whatsapp, `Hello, I have a question about a car at ${settings.business_name}.`);
   const hours = Object.entries(settings.business_hours ?? {});
   const locations = parseLocations(settings.address);
@@ -48,7 +49,7 @@ export default async function HomePage() {
         {settings.slogan ? <p className="hero-slogan">{settings.slogan}</p> : null}
         <p className="hero-copy">{settings.homepage_subtitle || "Explore cars at Bhaggoes Car Palace in Suriname. Ask our team about current availability or visit one of our locations."}</p>
         <div className="hero-actions">
-          <Link className="button button-primary" href="/cars">Explore the cars <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link className="button button-primary" href="/cars">View all cars <ArrowRight size={18} aria-hidden="true" /></Link>
           {whatsappHref ? <a className="button button-hero-outline" href={whatsappHref} target="_blank" rel="noreferrer"><SocialIcon platform="whatsapp" /> Ask us on WhatsApp</a> : null}
         </div>
       </div>
