@@ -6,7 +6,7 @@ const synonymGroups: string[][] = [
   ["automatic", "automaat", "automatisch"], ["manual", "handgeschakeld", "schakel"],
   ["black", "zwart"], ["white", "wit"], ["gray", "grey", "grijs"], ["silver", "zilver"], ["red", "rood"],
   ["blue", "blauw"], ["green", "groen"], ["brown", "bruin"], ["yellow", "geel"], ["orange", "oranje"], ["gold", "goud"],
-  ["pickup", "pick-up"], ["van", "bus", "busje"], ["used", "gebruikt", "tweedehands"], ["new", "nieuw"],
+  ["pickup", "pick-up"], ["seater", "zitter"], ["van", "bus", "busje"], ["used", "gebruikt", "tweedehands"], ["new", "nieuw"],
   ["available", "beschikbaar"], ["reserved", "gereserveerd"], ["sold", "verkocht"], ["on the way", "onderweg"],
   ["rental", "verhuur", "huur"], ["4x4", "4wd", "awd"], ["leather", "leer", "leder"],
   ["sunroof", "schuifdak", "panoramic", "panorama"],

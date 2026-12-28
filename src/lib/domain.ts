@@ -222,6 +222,14 @@ export function calculateFinance(
   };
 }
 
+/** Reads a typed price: "10.000", "10,000" and "USD 10 000" all mean ten thousand. */
+export function parsePriceInput(value: string | undefined) {
+  const parsed = Number((value ?? "").trim().replace(/[.,]\d{1,2}$/, "").replace(/\D/g, ""));
+  return parsed > 0 ? parsed : undefined;
+}
+
+export const priceExplanation = "Intern prijs is with in-house financing, cash price is by bank transfer.";
+
 export function formatAmount(value: number | null | undefined, currency?: string | null) {
   if (value == null || !Number.isFinite(value)) return "Price on request";
   const formatted = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value);
@@ -244,7 +252,7 @@ export function vehicleSpecifications(vehicle: Vehicle): [string, string][] {
   const entries: [string, string | number | null | undefined][] = [
     ["Year", vehicle.year], ["Mileage", formatMileage(vehicle.mileage)],
     ["Transmission", vehicle.transmission], ["Fuel", vehicle.fuel_type],
-    ["Body style", vehicle.body_type], ["Engine", vehicle.engine_capacity],
+    ["Body type", vehicle.body_type], ["Engine", vehicle.engine_capacity],
     ["Drivetrain", vehicle.drive_type], ["Seats", vehicle.seats],
     ["Doors", vehicle.doors], ["Exterior", vehicle.exterior_color],
     ["Interior", vehicle.interior_color],

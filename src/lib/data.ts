@@ -107,7 +107,7 @@ async function runVehicleQuery(filters: VehicleFilters, useSearchText: boolean) 
   if (filters.model) query = query.ilike("model", `%${filters.model}%`);
   if (filters.year) query = query.eq("year", filters.year);
   if (filters.minPrice != null) query = query.gte("price", filters.minPrice);
-  if (filters.maxPrice != null) query = query.lte("price", filters.maxPrice);
+  if (filters.maxPrice != null) query = query.or(`price.lte.${filters.maxPrice},cash_price.lte.${filters.maxPrice}`); // a car fits the budget when either price does
   if (filters.condition) query = query.eq("condition", filters.condition);
   if (filters.availability) query = query.eq("availability", filters.availability);
   if (filters.fuel) query = query.ilike("fuel_type", filters.fuel);
@@ -131,7 +131,8 @@ async function runVehicleQuery(filters: VehicleFilters, useSearchText: boolean) 
   return { vehicles: withEmbeddedMedia(data), total: count ?? 0, page, pageSize };
 }
 
-const loadVehicles = unstable_cache(queryVehicles, ["vehicle-list"], { tags: [CACHE_TAGS.vehicles], revalidate: REVALIDATE_SECONDS });
+// Change the version when the query rules change: the key does not cover runVehicleQuery, so old results would stay for a day.
+const loadVehicles = unstable_cache(queryVehicles, ["vehicle-list-v2"], { tags: [CACHE_TAGS.vehicles], revalidate: REVALIDATE_SECONDS });
 
 export async function getVehicles(filters: VehicleFilters = {}) {
   const empty = { vehicles: [] as Vehicle[], total: 0, page: filters.page ?? 1, pageSize: filters.pageSize ?? PAGE_SIZE };

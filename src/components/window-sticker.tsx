@@ -1,7 +1,7 @@
 import type { WindowStickerData } from "@/lib/window-sticker";
 
 // The row at the top always shows the first four specifications that are filled in, in this order; whatever is left
-// goes in the table, which is left out when nothing is left. Body style and stock number are shown above the title.
+// goes in the table, which is left out when nothing is left. Body type and stock number are shown above the title.
 const KEY_SPECS = ["Mileage", "Transmission", "Fuel", "Engine", "Drivetrain", "Exterior", "Interior", "Seats", "Doors"];
 
 /**
@@ -14,7 +14,7 @@ export function WindowSticker({ data }: { data: WindowStickerData }) {
   const specs = new Map(data.specifications);
   const keys = KEY_SPECS.filter((label) => specs.has(label)).slice(0, 4);
   const stock = specs.get("Stock number");
-  const table = data.specifications.filter(([label]) => !keys.includes(label) && label !== "Stock number" && label !== "Body style");
+  const table = data.specifications.filter(([label]) => !keys.includes(label) && label !== "Stock number" && label !== "Body type");
   const contact = [business.phone ? `Tel. ${business.phone}` : null, business.whatsapp ? `WhatsApp ${business.whatsapp}` : null, business.email].filter(Boolean);
   const mainPrice = discounted ? data.cashPrice : data.price ?? data.cashPrice;
   const mainLabel = discounted || (!data.price && data.cashPrice) ? "Cash price · bank transfer" : data.price ? "Intern prijs" : "Price";
@@ -27,7 +27,7 @@ export function WindowSticker({ data }: { data: WindowStickerData }) {
     </header>
 
     <section className="ws-hero">
-      <p className="ws-kicker">{[data.year, data.condition, specs.get("Body style")].filter(Boolean).join(" · ")}{stock ? <span>Stock # {stock}</span> : null}</p>
+      <p className="ws-kicker">{[data.year, data.condition, specs.get("Body type")].filter(Boolean).join(" · ")}{stock ? <span>Stock # {stock}</span> : null}</p>
       <h1 className={data.heading.length > 60 ? "is-xlong" : data.heading.length > 30 ? "is-long" : undefined}>{data.heading}</h1>
     </section>
 

@@ -25,11 +25,12 @@ test("homepage vehicle search sends all selected filters to inventory", async ({
   await search.getByRole("button", { name: "Type another model" }).click();
   await search.getByRole("textbox", { name: "Type another model" }).fill("Corolla");
   await search.getByLabel("Year").fill("2022");
-  await search.getByLabel("Max price").fill("25000");
+  await search.getByLabel("Max price").fill("25.000");
   await search.getByRole("button", { name: /search cars/i }).click();
   await expect(page).toHaveURL(/\/cars\?.*model=Corolla/);
   await expect(page).toHaveURL(/year=2022/);
-  await expect(page).toHaveURL(/maxPrice=25000/);
+  await expect(page).toHaveURL(/maxPrice=25\.000/);
+  await expect(page.getByRole("link", { name: "Remove filter Up to 25,000" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cars for sale in Suriname" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Remove filter Corolla" })).toBeVisible();
 });
@@ -163,9 +164,9 @@ test("mobile navigation opens and inventory fits the viewport", async ({ page })
   await expect(search).toBeVisible();
   await expect(search.locator(".make-select-trigger")).toBeVisible();
   await expect(search.getByLabel("Model")).toBeVisible();
-  await expect(search.getByLabel("Max price")).toBeHidden();
+  await expect(search.getByLabel("Max price")).toBeVisible();
   await expect(search.getByLabel("Year")).toBeHidden();
-  await expect(search.getByRole("link", { name: "More filters on the cars page" })).toHaveAttribute("href", "/cars");
+  await expect(search.getByRole("link", { name: "More filters" })).toHaveAttribute("href", "/cars");
   const homeWidths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
   expect(homeWidths.page).toBeLessThanOrEqual(homeWidths.viewport);
   await page.getByRole("button", { name: "Open menu" }).click();
