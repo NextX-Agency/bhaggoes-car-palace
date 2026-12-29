@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bankFinancingText, buildWhatsAppLink, calculateFinance, formatAmount, internalFinancingText, normalizeSiteSettings, parseLocations, parsePriceInput, safeExternalUrl, slugify, vehicleSpecifications, type Vehicle } from "./domain";
+import { bankFinancingText, buildWhatsAppLink, calculateFinance, findLocation, formatAmount, internalFinancingText, normalizeSiteSettings, parseLocations, parsePriceInput, safeExternalUrl, slugify, vehicleSpecifications, type Vehicle } from "./domain";
 
 describe("dealership helpers", () => {
   it("reads prices the way people type them", () => {
@@ -84,6 +84,9 @@ describe("dealership helpers", () => {
     ]);
     expect(locations[0].mapUrl).toContain(encodeURIComponent("Kwattaweg 1, Paramaribo"));
     expect(parseLocations(null)).toEqual([]);
+    expect(findLocation(locations, "Kwattaweg 1, Paramaribo")?.name).toBe("Showroom");
+    expect(findLocation(locations, "Old address 3")).toBeNull();
+    expect(findLocation(locations, null)).toBeNull();
     expect(parseLocations("HK: Kwattaweg-Tomaatstraat 495, Suriname")[0].mapUrl).toBe("https://tr.ee/BhaggoesCarPalace-Kwattaweg495");
     expect(parseLocations("Wanica: Indira Ghandiweg 50, Suriname")[0].mapUrl).toBe("https://tr.ee/BhaggoeCarPalace-wanica50");
   });
