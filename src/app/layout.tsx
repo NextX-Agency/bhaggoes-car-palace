@@ -25,6 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl()),
     title: { default: title, template: `%s | ${settings.business_name}` },
     description,
+    authors: [{ name: "NextX Agency", url: "https://www.nextxagency.com" }],
+    creator: "NextX Agency",
     openGraph: { type: "website", siteName: settings.business_name, title, description, locale: "en_US", images: [defaultShareImage] },
     twitter: { card: "summary_large_image", title, description, images: [defaultShareImage.url] },
   };
