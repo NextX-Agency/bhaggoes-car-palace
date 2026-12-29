@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultSettings, type Vehicle } from "@/lib/domain";
 
 // Supabase, the data layer and Next's cache are replaced; the quota code and the action are the real ones.
-const state = vi.hoisted(() => ({ files: new Set<string>(), role: "admin" as string | null, user: true, vehicle: true, storageDown: false }));
+const state = vi.hoisted(() => ({ files: new Set<string>(), role: "admin" as string | null, user: true, vehicle: true, storageDown: false, temporaryPassword: false }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
-    auth: { getUser: async () => ({ data: { user: state.user ? { id: "u1" } : null } }) },
+    auth: { getUser: async () => ({ data: { user: state.user ? { id: "u1", user_metadata: { must_change_password: state.temporaryPassword } } : null } }) },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.role ? { role: state.role } : null }) }) }) }),
     storage: { from: () => ({
       upload: async (path: string) => {
@@ -28,7 +28,7 @@ vi.mock("@/lib/data", () => ({
 const { openWindowStickerAction } = await import("./actions");
 const id = vehicle.id;
 
-beforeEach(() => { state.files.clear(); Object.assign(state, { role: "admin", user: true, vehicle: true, storageDown: false }); vi.unstubAllEnvs(); });
+beforeEach(() => { state.files.clear(); Object.assign(state, { role: "admin", user: true, vehicle: true, storageDown: false, temporaryPassword: false }); vi.unstubAllEnvs(); });
 
 describe("openWindowStickerAction", () => {
   it("returns the sticker three times, then only the lock", async () => {
@@ -55,6 +55,12 @@ describe("openWindowStickerAction", () => {
     expect(await openWindowStickerAction(id)).toEqual({ error: "Beheerderstoegang is vereist." });
     state.role = "admin"; state.user = false;
     expect((await openWindowStickerAction(id)).sticker).toBeUndefined();
+    expect(state.files.size).toBe(0);
+  });
+
+  it("refuses an administrator who still has a temporary password", async () => {
+    state.temporaryPassword = true;
+    expect((await openWindowStickerAction(id)).error).toMatch(/eigen wachtwoord/);
     expect(state.files.size).toBe(0);
   });
 
