@@ -26,6 +26,7 @@ export interface Vehicle {
   condition: VehicleCondition;
   availability: Availability;
   stock_number?: string | null;
+  location?: string | null;
   featured: boolean;
   published: boolean;
   archived_at: string | null;
@@ -286,6 +287,11 @@ export function parseLocations(value: string | null | undefined): DealershipLoca
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
     return { name, address, mapUrl };
   }).filter((location) => location.address);
+}
+
+/** The showroom where a car stands, or null when it is not set or that address no longer exists. */
+export function findLocation(locations: DealershipLocation[], address: string | null | undefined) {
+  return locations.find((location) => location.address === address?.trim()) ?? null;
 }
 
 /** Google Maps embed for a showroom; the two known addresses use the spelling Google recognises. */

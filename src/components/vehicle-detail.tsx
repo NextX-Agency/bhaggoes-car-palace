@@ -5,7 +5,7 @@ import { VehicleGallery } from "@/components/vehicle-gallery";
 import { VehicleShareButton } from "@/components/vehicle-share-button";
 import { BrandLogo } from "@/components/brand-logo";
 import type { SiteSettings, Vehicle } from "@/lib/domain";
-import { buildWhatsAppLink, formatAmount, parseLocations, safeExternalUrl, vehicleDisplayName, vehicleHeading, vehicleSpecifications } from "@/lib/domain";
+import { buildWhatsAppLink, findLocation, formatAmount, parseLocations, safeExternalUrl, vehicleDisplayName, vehicleHeading, vehicleSpecifications } from "@/lib/domain";
 import { siteUrl } from "@/lib/site-url";
 
 export { vehicleDisplayName };
@@ -20,7 +20,9 @@ export function VehicleDetail({ vehicle, settings, preview = false }: { vehicle:
   const whatsApp = preview ? null : buildWhatsAppLink(settings.whatsapp, message);
   const specifications = vehicleSpecifications(vehicle);
   const keySpecs = specifications.filter(([label]) => label !== "Stock number").slice(0, 4);
-  const locations = parseLocations(settings.address);
+  const allLocations = parseLocations(settings.address);
+  const carLocation = findLocation(allLocations, vehicle.location);
+  const locations = carLocation ? [carLocation] : allLocations;
   const facebook = safeExternalUrl(settings.social_links?.facebook);
   const Title = preview ? "h2" : "h1";
   const inquire = vehicle.availability !== "sold";
@@ -48,7 +50,7 @@ export function VehicleDetail({ vehicle, settings, preview = false }: { vehicle:
             {settings.phone ? <a className="button button-primary" href={`tel:${settings.phone}`}><Phone size={17} aria-hidden="true" /> Call us: {settings.phone}</a> : null}
             {facebook ? <a className="detail-social-link" href={facebook} target="_blank" rel="noreferrer"><SocialIcon platform="facebook" /> Message us on Facebook</a> : null}
           </div> : null}
-          {locations.length ? <section className="dealership-locations" aria-labelledby="locations-heading"><h2 id="locations-heading">Where to find us</h2>{locations.length > 1 ? <p>Ask us which location has this car.</p> : null}<div>{locations.map((location) => <a key={location.address} href={location.mapUrl} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden="true" /><span><strong>{location.name ?? "Location"}</strong>{location.address}</span><b>Directions</b></a>)}</div></section> : null}
+          {locations.length ? <section className="dealership-locations" aria-labelledby="locations-heading"><h2 id="locations-heading">{carLocation ? "Where to find this car" : "Where to find us"}</h2>{locations.length > 1 ? <p>Ask us which location has this car.</p> : null}<div>{locations.map((location) => <a key={location.address} href={location.mapUrl} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden="true" /><span><strong>{location.name ?? "Location"}</strong>{location.address}</span><b>Directions</b></a>)}</div></section> : null}
           {!preview ? <div className="detail-tools"><VehicleActions vehicleId={vehicle.id} /><VehicleShareButton title={name} businessName={settings.business_name} /></div> : null}
         </div>
       </aside>

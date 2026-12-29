@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleAlert, ImagePlus, LoaderCircle, Star, Trash2 } from "lucide-react";
-import type { Vehicle } from "@/lib/domain";
+import { findLocation, type DealershipLocation, type Vehicle } from "@/lib/domain";
 import { deleteVehicleAction, deleteVehicleTemplateAction, refreshPublicInventoryAction, saveVehicleAction, saveVehicleTemplateAction, updateVehicleAction } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/browser";
 import { parseListingText } from "@/lib/listing-import";
@@ -28,7 +28,7 @@ const photoCount = (count: number) => `${count} ${count === 1 ? "foto" : "foto�
 
 type Notice = { text: string; error?: boolean };
 
-export function AdminVehicleEditor({ vehicle, templates = [], notice }: { vehicle?: Vehicle | null; templates?: VehicleTemplate[]; notice?: string }) {
+export function AdminVehicleEditor({ vehicle, templates = [], locations, notice }: { vehicle?: Vehicle | null; templates?: VehicleTemplate[]; locations: DealershipLocation[]; notice?: string }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const generatedTitle = useRef("");
@@ -348,6 +348,7 @@ export function AdminVehicleEditor({ vehicle, templates = [], notice }: { vehicl
         <label className="admin-field">Valuta<ComboField name="currency" label="Valuta" options={currencies} defaultValue={defaults.currency || "USD"} placeholder="USD" maxLength={8} autoCapitalize="characters" /></label>
         <p className="help-text">Nog geen prijs? Laat de velden leeg: de website toont dan “Price on request”.</p>
         <label className="admin-field">Beschikbaarheid<select name="availability" defaultValue={vehicle?.availability ?? "available"}><option value="available">Beschikbaar</option><option value="on_the_way">Onderweg</option><option value="reserved">Gereserveerd</option><option value="sold">Verkocht</option><option value="rental">Verhuur</option></select></label>
+        <label className="admin-field">Locatie<select name="location" defaultValue={vehicle?.location ?? ""}><option value="">Niet ingevuld</option>{vehicle?.location && !findLocation(locations, vehicle.location) ? <option value={vehicle.location}>{vehicle.location} (oud adres)</option> : null}{locations.map((location) => <option key={location.address} value={location.address}>{location.name ? `${location.name}: ${location.address}` : location.address}</option>)}</select><span className="help-text">Bezoekers zien op de autopagina waar deze auto staat.</span></label>
         <label className="admin-field">Stocknummer<input name="stock_number" defaultValue={defaults.stock_number} maxLength={80} placeholder="Automatisch bij opslaan" autoCapitalize="characters" autoCorrect="off" spellCheck={false} /><span className="help-text">Laat leeg voor een uniek BCP-nummer, of voer je eigen nummer in. Controleer de letter O en het cijfer 0.</span></label>
         <div className="admin-switches">
           <label className="admin-checkbox"><input type="checkbox" name="published" defaultChecked={vehicle?.published ?? true} disabled={archived} /><span><strong>Tonen op de website</strong><small>{archived ? "Herstel deze auto eerst in de voorraad" : "Bezoekers kunnen deze advertentie openen"}</small></span></label>
