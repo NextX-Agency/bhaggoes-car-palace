@@ -36,6 +36,8 @@ async function verifyAdmin() {
   if (!user) throw new Error("Je sessie is verlopen. Log opnieuw in.");
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role !== "admin") throw new Error("Beheerderstoegang is vereist.");
+  // Same rule as requireAdmin: actions can be called without opening a dashboard page first.
+  if (user.user_metadata?.must_change_password) throw new Error("Kies eerst een eigen wachtwoord bij Mijn account.");
   return supabase;
 }
 
